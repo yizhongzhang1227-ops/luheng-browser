@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; form-action 'none'; base-uri 'none'"><title>路衡 · 浏览器车流观察台</title>
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./style.css">
+<script defer src="./geometry.js"></script><script defer src="./analysis.js"></script><script defer src="./ort.wasm.min.js"></script><script defer src="./vision.js"></script><script defer src="./samples.js"></script><script defer src="./app.js"></script></head>
+<body>
+<header><div class="bar">
+<div class="logo"><img src="./mark.svg" alt=""><strong>路衡</strong><span>车流观察台</span></div>
+<nav><button id="home" class="active">画面分析</button><button id="logs">复核记录 <b id="logn">0</b></button><button id="info">模型与说明</button></nav>
+<div class="barend"><span class="badge" id="status">正在准备</span><button id="export" class="darkbtn"><i data-i="download"></i>导出记录</button></div>
+</div></header>
+<main>
+<section class="intro">
+<div><div class="kicker" id="kicker">路衡 WEB　/　浏览器本地识别</div>
+<h1 id="name">双向车道 <small>合成图组 A</small></h1></div>
+<div class="actions">
+<select id="demo" aria-label="选择演示数据"><option value="a">合成图组 A · 汽车过线</option><option value="b">合成图组 B · 单车穿行</option><option value="sim">规则模拟 · 快速穿行</option><option value="upload" disabled>本机图片</option></select>
+<button id="settings"><i data-i="tune"></i>判定设置</button>
+<button class="main" id="import"><i data-i="upload"></i>导入图片</button>
+</div></section>
+
+<div class="desk">
+<section class="card viewer">
+<div class="tools">
+<div class="toolgroup" id="drawtools">
+<button data-d="red"><i class="square red"></i>禁行区</button>
+<button data-d="walk"><i class="square teal"></i>步行区</button>
+<button data-d="line"><i class="line"></i>计数线</button>
+<button data-d="cal"><i data-i="corners"></i>地面标定</button>
+</div>
+<div class="toolgroup"><button id="layers" class="bare" title="显示或隐藏标记" aria-label="显示或隐藏标记"><i data-i="eye"></i></button><button id="edit"><i data-i="edit"></i>校正目标</button></div>
+</div>
+<div id="drawbar" hidden><span id="hint"></span><div><button id="undo">撤一点</button><button id="clearzone">清除此项</button><button id="cancel">取消</button><button id="save" class="main">保存</button></div></div>
+<div id="scene">
+<canvas id="canvas" width="1280" height="720" aria-label="目标框、区域及轨迹。点选车辆或行人可人工校正。"></canvas>
+<div class="overlay"><div id="tag">本机分析</div><div id="speedTag">尚未标定</div></div>
+<div id="busy"><b>正在读取本机模型</b><span></span><progress max="1" value="0"></progress><button id="abort">取消</button></div>
+</div>
+<div class="transport">
+<button id="prev" class="bare" aria-label="上一张"><i data-i="back"></i></button>
+<button id="play" class="play" aria-label="逐张回放"><i data-i="play"></i></button>
+<button id="next" class="bare" aria-label="下一张"><i data-i="next"></i></button>
+<div class="scrub"><div id="pips"></div><input type="range" aria-label="当前图片" id="slider" min="0" max="0" value="0"></div>
+<div class="time" id="time">01 / 18</div>
+</div>
+<div class="bottomline"><span id="meta"></span><span id="runtime"></span></div>
+</section>
+
+<aside>
+<section class="card countcard">
+<div class="row"><h2>当前画面</h2><span id="conf"></span></div>
+<div class="stats">
+<div><i data-i="car"></i><strong id="motor">—</strong><span>机动车</span></div>
+<div><i data-i="bike"></i><strong id="bike">—</strong><span>非机动车</span></div>
+<div><i data-i="person"></i><strong id="person">—</strong><span>行人候选</span></div>
+</div>
+<div class="flow"><div><span>整组过线车次</span><strong id="total">—</strong></div><div id="flowtext">需连续图片</div></div>
+</section>
+<section class="card events">
+<div class="row"><h2>提示复核 <b id="evn">0</b></h2><button class="link" id="all">查看全部 <span>↗</span></button></div>
+<div id="feed"></div>
+<div class="eventnote"><i data-i="shield"></i>只作提示，需人工核对。点击记录定位原图。</div>
+</section>
+</aside></div>
+<section class="footer"><div id="credit">图片不上传</div><div><button class="link" id="model">YOLOX-S · 2022nov [1, 2]</button><span>　/　</span><button id="localState" class="link">设备状态</button></div></section>
+</main>
+<dialog id="dialog"><div class="dhead"><h2 id="dtitle"></h2><button class="bare" id="close" aria-label="关闭"><i data-i="close"></i></button></div><div id="body"></div></dialog>
+<div id="notice" role="status" hidden></div>
+</body></html>
